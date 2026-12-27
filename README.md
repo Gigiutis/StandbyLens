@@ -6,6 +6,10 @@ A sound alone cannot establish a resume. StandbyLens can show a recorded return 
 
 Portable Windows 10/11 x64 desktop app · MIT · runs as the current user · offline
 
+## Download
+
+Get the [portable Windows x64 release candidate](https://github.com/Gigiutis/StandbyLens/releases/tag/v1.0.0-rc.1) from Releases. Extract the ZIP into a new folder and open `StandbyLens.exe`. The release is unsigned; compare the ZIP's SHA-256 with `SHA256SUMS.txt` before extracting. A portable release candidate has been tested in hosted Windows, but physical sleep and battery behavior on real laptops has not been validated.
+
 ## Read one incident
 
 1. Open StandbyLens. The initial view reads the last eight hours of selected events from the local **System** channel.
