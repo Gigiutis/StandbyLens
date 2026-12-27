@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<BatteryReport xmlns="urn:synthetic:battery">
+  <Batteries>
+    <Battery>
+      <DesignCapacity>52000</DesignCapacity>
+      <FullChargeCapacity>48000</FullChargeCapacity>
+    </Battery>
+  </Batteries>
+</BatteryReport>

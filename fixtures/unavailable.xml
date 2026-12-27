@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic records. EventData is intentionally limited to relevant fields. -->
+<Example From="2026-05-12T08:15:00Z" Until="2026-05-12T09:30:00Z" State="Denied">
+
+</Example>

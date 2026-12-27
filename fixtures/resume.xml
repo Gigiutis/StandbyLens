@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic records. EventData is intentionally limited to relevant fields. -->
+<Example From="2026-05-12T17:00:00Z" Until="2026-05-12T18:30:00Z" State="Ready">
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <Provider Name="Microsoft-Windows-Kernel-Power" />
+      <EventID>105</EventID>
+      <TimeCreated SystemTime="2026-05-12T17:06:44.2110320Z" />
+      <Channel>System</Channel>
+    </System>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <Provider Name="Microsoft-Windows-Kernel-Power" />
+      <EventID>42</EventID>
+      <TimeCreated SystemTime="2026-05-12T17:11:08.4182600Z" />
+      <Channel>System</Channel>
+    </System>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <Provider Name="Microsoft-Windows-Kernel-Power" />
+      <EventID>107</EventID>
+      <TimeCreated SystemTime="2026-05-12T17:43:19.2200450Z" />
+      <Channel>System</Channel>
+    </System>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <Provider Name="Microsoft-Windows-Power-Troubleshooter" />
+      <EventID>1</EventID>
+      <TimeCreated SystemTime="2026-05-12T17:43:26.1301280Z" />
+      <Channel>System</Channel>
+    </System>
+    <EventData>
+      <Data Name="SleepTime">2026-05-12T17:11:08.418260000Z</Data>
+      <Data Name="WakeTime">2026-05-12T17:43:18.451210000Z</Data>
+    </EventData>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <Provider Name="Microsoft-Windows-Kernel-Power" />
+      <EventID>42</EventID>
+      <TimeCreated SystemTime="2026-05-12T18:02:23.5910070Z" />
+      <Channel>System</Channel>
+    </System>
+  </Event>
+</Example>
