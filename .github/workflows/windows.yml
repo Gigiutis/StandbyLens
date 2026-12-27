@@ -1,0 +1,111 @@
+name: Windows portable
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested version to Gigiutis/StandbyLens
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  windows:
+    name: Build, test and run the extracted Windows app
+    runs-on: windows-2025
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.build.outputs.tag }}
+      manifest: ${{ steps.build.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: global.json
+      - name: Run tests, build portable ZIP and exercise extracted app
+        id: build
+        shell: pwsh
+        run: ./scripts/Build.ps1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: portable-assets
+          path: |
+            ${{ steps.build.outputs.out }}/*.zip
+            ${{ steps.build.outputs.out }}/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  release:
+    name: Publish verified assets
+    needs: windows
+    if: >-
+      github.repository == 'Gigiutis/StandbyLens' &&
+      github.repository_id == '1513381924' && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
+      (github.event_name == 'push' && github.event.head_commit.message == format('Release StandbyLens {0}', needs.windows.outputs.tag)))
+    permissions:
+      contents: write
+    concurrency: standbylens-publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: portable-assets
+          path: assets
+      - name: Check original build digests and create a new release only
+        working-directory: assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Gigiutis/StandbyLens
+          TAG: ${{ needs.windows.outputs.tag }}
+          EXPECTED: ${{ needs.windows.outputs.manifest }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          echo "$EXPECTED  SHA256SUMS.txt" | sha256sum --check -
+          sha256sum --check SHA256SUMS.txt
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          if gh release view "$TAG" >/dev/null 2>&1 || gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "Existing release or tag. No changes made."
+            exit 1
+          fi
+          options=()
+          if [[ "$TAG" == *-rc.* ]]; then options+=(--prerelease); fi
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "StandbyLens $TAG" "${options[@]}" \
+            --notes "Download the win-x64 ZIP, extract it, then open StandbyLens.exe. Includes the .NET runtime. Unsigned portable build for Windows 10/11 x64. Select Demo to explore synthetic examples. The Windows runner exercised the extracted app. Physical sleep, battery hardware and sound attribution remain unverified. See the README for limits and checksum instructions." \
+            "StandbyLens-$TAG-win-x64.zip" "StandbyLens-$TAG-source.zip" SHA256SUMS.txt
+          mkdir staged
+          gh release download "$TAG" --dir staged
+          (cd staged && echo "$EXPECTED  SHA256SUMS.txt" | sha256sum --check - && sha256sum --check SHA256SUMS.txt)
+          gh release edit "$TAG" --draft=false
+
+  verify-public:
+    name: Redownload publicly and re-run the released executable
+    needs: [windows, release]
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify both ZIPs without credentials and smoke test the download
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ needs.windows.outputs.tag }}
+          EXPECTED: ${{ needs.windows.outputs.manifest }}
+        run: ./scripts/Verify.ps1 -Tag $env:RELEASE_TAG -Directory downloads -ManifestHash $env:EXPECTED -Download -Smoke
