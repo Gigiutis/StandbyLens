@@ -127,6 +127,7 @@ internal static partial class Tests
         {
             modes.SelectedIndex = 0;
             Pump();
+            Capture("unsupported");
             CheckThat(Contains("This system cannot supply") && !Contains("SYNTHETIC DEMO"), "no invented events on unsupported host");
             Get<TextBox>("start").Text = "invalid";
             Pump();
